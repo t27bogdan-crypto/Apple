@@ -1,0 +1,142 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Яблоневый сад</title>
+<meta name="claude:search" content="Небольшой сайт о яблоках в тёплом садовом стиле: красное и зелёное 3D-яблоки, которые можно крутить, и иллюстрации шести сортов с описаниями.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6efdc;--card:#fffaec;--ink:#33401f;--soft:#6b6a4c;--line:#d9cda8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d2115;--card:#282d1c;--ink:#eee8cf;--soft:#b4b293;--line:#444b2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d2115;--card:#282d1c;--ink:#eee8cf;--soft:#b4b293;--line:#444b2e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito Sans",system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:32px 18px 48px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;margin:0;line-height:1.15}
+h1{font-size:44px;text-align:center}h2{font-size:32px;margin:40px 0 16px}h3{font-size:24px}
+.lead{text-align:center;color:var(--soft);margin:8px 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:140px 140px 14px 14px;padding:18px;text-align:center}
+.three{height:280px}canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+svg{width:150px;height:160px}p{margin:6px 0 0}small{color:var(--soft);font-size:14px}
+</style></head><body><main>
+<h1>Яблоневый сад</h1><p class="lead">Яблоки можно крутить, проводя пальцем вбок</p>
+<div class="grid">
+<article><div class="three" id="r"></div><h3>Красное</h3><p>Сочное, с плотной блестящей кожурой и тёмными прожилками.</p></article>
+<article><div class="three" id="g"></div><h3>Зелёное</h3><p>Крепкое и кисловатое на вид, в духе сорта Гренни Смит.</p></article>
+</div>
+<h2>Сорта</h2><div class="grid" id="list"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const sorts=[
+['Антоновка','#d9d45a','#b5bd3c','Осенний, кислый','Старинный народный сорт с сильным ароматом. Хороша для пирогов, варенья и мочения.'],
+['Ренет Симиренко','#9cbf45','#6f9a2e','Зимний, кисло-сладкий','Связан с украинской семьёй помологов Симиренко. Зелёный, со светлыми точками, долго хранится.'],
+['Голден Делишес','#f3d159','#dca92f','Зимний, сладкий','Родом из США. Жёлтый, ароматный, с нежной мякотью, частый родитель новых сортов.'],
+['Гала','#e2633b','#f0c35a','Осенний, сладкий','Выведен в Новой Зеландии. Небольшой, хрустящий, с красными полосами по жёлтому.'],
+['Фуджи','#c9484a','#e3a06a','Поздний, очень сладкий','Японский сорт. Плотный и сочный, хорошо лежит в холоде.'],
+['Айдаред','#b81f2b','#d8c257','Зимний, кисло-сладкий','Из американского штата Айдахо. Ярко-красный, хранится до весны.']];
+const shape='M100 58C128 34 184 46 184 108C184 160 148 194 122 190C110 189 107 183 100 183C93 183 90 189 78 190C52 194 16 160 16 108C16 46 72 34 100 58Z';
+list.innerHTML=sorts.map(([n,a,b,t,d],i)=>`<article><svg viewBox="0 0 200 210" role="img" aria-label="${n}"><defs><radialGradient id="q${i}" cx=".32" cy=".3" r=".8"><stop offset="0" stop-color="${b}"/><stop offset=".6" stop-color="${a}"/><stop offset="1" stop-color="${a}"/></radialGradient></defs><ellipse cx="100" cy="194" rx="70" ry="9" opacity=".18"/><path d="${shape}" fill="url(#q${i})"/><path d="${shape}" fill="#3a1500" opacity="0" transform="translate(100 190) scale(.99) translate(-100 -190)" style="clip-path:inset(62% 0 0 0)"/><path d="M58 82Q38 106 45 140" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".35"/><path d="M100 60Q98 32 114 16" stroke="#6b4a24" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M106 34Q132 2 168 20Q142 52 106 34Z" fill="#5d7f2b"/><path d="M106 34Q138 24 160 22" stroke="#b7cc7a" stroke-width="2" fill="none"/></svg><h3>${n}</h3><small>${t}</small><p>${d}</p></article>`).join('');
+function make(box,green){
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=THREE.sRGBEncoding;
+R.toneMapping=THREE.ACESFilmicToneMapping;
+R.toneMappingExposure=.78;
+R.shadowMap.enabled=true;
+box.appendChild(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,.1,100);
+
+const env=new THREE.Scene();env.background=new THREE.Color(0x2a221c);
+[[-6,5,4,4,6,3],[7,2,1,1.5,7,1.6],[0,8,-2,8,3,1.2]].forEach(a=>{
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(a[3],a[4]),new THREE.MeshBasicMaterial({color:new THREE.Color(a[5],a[5],a[5]),side:2}));
+ m.position.set(a[0],a[1],a[2]);m.lookAt(0,0,0);env.add(m);});
+S.environment=new THREE.PMREMGenerator(R).fromScene(env,.04).texture;
+
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
+function blob(g,x,y,rx,ry,col,a){[-2048,0,2048].forEach(o=>{g.save();g.translate(x+o,y);g.scale(rx,ry);
+ const q=g.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'rgba('+col+','+a+')');q.addColorStop(1,'rgba('+col+',0)');
+ g.fillStyle=q;g.fillRect(-1,-1,2,2);g.restore();});}
+const skin=tex(2048,1024,(g,w,h)=>{
+ g.fillStyle=green?'#6f951c':'#8c0f16';g.fillRect(0,0,w,h);
+ for(let i=0;i<70;i++)blob(g,rnd()*w,rnd()*h,60+rnd()*180,60+rnd()*160,rnd()<.5?(green?'75,110,15':'105,0,14'):(green?'150,180,45':'214,48,28'),.55);
+ [[300,380],[1450,760],[1100,120]].forEach(p=>{blob(g,p[0],p[1],330,250,(green?'170,185,60':'226,160,45'),.8);blob(g,p[0],p[1],160,130,(green?'190,190,80':'196,180,60'),.7);});
+ for(let i=0;i<2600;i++){const c=rnd();blob(g,rnd()*w,rnd()*h,1.5+rnd()*5,20+rnd()*110,c<.45?(green?'70,105,15':'90,0,10'):c<.8?(green?'140,175,40':'225,50,35'):(green?'200,210,100':'240,180,80'),.16+rnd()*.28);}
+ for(let i=0;i<2200;i++){const y=rnd()*h,s=1+rnd()*2.2;blob(g,rnd()*w,y,s/Math.max(.25,Math.sin(Math.PI*y/h)),s,(green?'235,245,200':'255,222,150'),.35+rnd()*.5);}
+ for(let i=0;i<45000;i++){g.fillStyle=rnd()<.5?'rgba('+(green?'35,60,0':'45,0,5')+',.22)':'rgba('+(green?'200,220,110':'235,120,70')+',.16)';g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*5);}
+ for(let i=0;i<14;i++)blob(g,rnd()*w,250+rnd()*600,4+rnd()*12,3+rnd()*9,'110,70,30',.6);
+ blob(g,1024,0,1500,170,'170,150,45',.95);blob(g,1024,0,1400,60,'80,55,20',.9);
+ blob(g,1024,h,1500,130,'150,130,40',.9);blob(g,1024,h,1300,45,'50,30,10',1);
+});
+const bump=tex(1024,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){g.fillStyle=rnd()<.5?'#8c8c8c':'#747474';g.beginPath();g.arc(rnd()*w,rnd()*h,.6+rnd()*1.6,0,7);g.fill();}});
+
+const geo=new THREE.SphereGeometry(1,200,160),P=geo.attributes.position,v=new THREE.Vector3();
+for(let i=0;i<P.count;i++){
+ v.fromBufferAttribute(P,i);const y=v.y,a=Math.atan2(v.z,v.x);
+ const top=Math.exp(-(1-y)/.13),bot=Math.exp(-(1+y)/.08);
+ let r=1-.3*top-.17*bot;
+ r*=1+.025*Math.sin(a+2)*(1-y*y)+.035*Math.cos(5*a)*Math.pow((1-y)/2,1.5)+.012*Math.sin(2*a+1)+.008*Math.sin(3*a+y*3);
+ const side=1+.09*y-.03*y*y;
+ P.setXYZ(i,v.x*r*side*1.04,y*r*.96,v.z*r*side*1.04);
+}
+geo.computeVertexNormals();
+const n=geo.attributes.normal;
+for(let j=0;j<=160;j++){const a=j*201,b=a+200;
+ v.set(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();
+ n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z);}
+
+const apple=new THREE.Group();S.add(apple);
+function add(g,m){const o=new THREE.Mesh(g,m);o.castShadow=true;apple.add(o);return o;}
+add(geo,new THREE.MeshPhysicalMaterial({map:skin,bumpMap:bump,bumpScale:.009,roughness:.42,clearcoat:.35,clearcoatRoughness:.28,envMapIntensity:.7}));
+
+const curve=new THREE.CatmullRomCurve3([[0,.64,0],[.02,.86,0],[.08,1.05,.01],[.19,1.21,.02]].map(p=>new THREE.Vector3(...p)));
+const wood=new THREE.MeshStandardMaterial({color:0x4d3218,roughness:.85,bumpMap:bump,bumpScale:.02});
+add(new THREE.TubeGeometry(curve,32,.036,10),wood);
+const cap=add(new THREE.SphereGeometry(.046,12,10),wood);cap.position.copy(curve.getPoint(1));cap.scale.y=.6;
+
+const leafT=tex(512,256,(g,w,h)=>{g.fillStyle='#3d6b1f';g.fillRect(0,0,w,h);
+ for(let i=0;i<60;i++)blob(g,rnd()*w,rnd()*h,40,30,rnd()<.5?'35,75,15':'105,140,45',.5);
+ g.strokeStyle='#8fae55';g.lineWidth=5;g.beginPath();g.moveTo(0,128);g.lineTo(w,128);g.stroke();g.lineWidth=2;
+ for(let x=20;x<460;x+=48)[-1,1].forEach(s=>{g.beginPath();g.moveTo(x,128);g.quadraticCurveTo(x+40,128+s*40,x+80,128+s*105);g.stroke();});});
+const lg=new THREE.PlaneGeometry(1,1,40,20),L=lg.attributes.position;
+for(let i=0;i<L.count;i++){const u=L.getX(i)+.5,s=L.getY(i)*2;
+ const wd=.21*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.9);
+ L.setXYZ(i,u*.75,.09*Math.sin(u*2.6)+.07*s*s*(wd/.21),s*wd);}
+lg.computeVertexNormals();
+const leaf=add(lg,new THREE.MeshStandardMaterial({map:leafT,bumpMap:leafT,bumpScale:.008,roughness:.55,side:2}));
+leaf.position.set(.05,.93,0);leaf.rotation.set(.45,-.35,.22);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:.3}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.82;floor.receiveShadow=true;S.add(floor);
+const contact=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,
+ map:tex(256,256,g=>blob(g,128,128,128,128,'0,0,0',.85))}));
+contact.rotation.x=-Math.PI/2;contact.position.y=-.815;S.add(contact);
+
+const key=new THREE.DirectionalLight(0xffe8cf,1.45);key.position.set(-3,5,3);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);key.shadow.radius=6;key.shadow.bias=-.0005;key.shadow.normalBias=.02;
+const rim=new THREE.DirectionalLight(0xbcd4ff,.8);rim.position.set(3,2,-4);
+S.add(key,rim,new THREE.HemisphereLight(0xfff5e6,0x30180a,.15));
+
+let rx=.12,ry=.4,zoom=1,pts=new Map(),dist=0,touched=false;
+const el=R.domElement,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);touched=true;dist=0;};
+el.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
+ if(pts.size==1){ry+=(e.clientX-p[0])*.01;rx=clamp(rx+(e.clientY-p[1])*.008,-.5,1.1);}
+ pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist)zoom=clamp(zoom*d/dist,.7,2.2);dist=d;}};
+el.onpointerup=el.onpointercancel=e=>{pts.delete(e.pointerId);dist=0;};
+
+
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(){
+ const w=el.clientWidth,h=el.clientHeight;
+ if(el.width!==Math.floor(w*R.getPixelRatio())||el.height!==Math.floor(h*R.getPixelRatio())){R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();}
+ if(!touched&&!calm)ry+=.004;
+ const d=4.9/zoom;
+ C.position.set(0,Math.sin(rx)*d,Math.cos(rx)*d);C.lookAt(0,.15,0);
+ apple.rotation.y=ry;R.render(S,C);requestAnimationFrame(loop);
+})();
+}
+for(const [id,g] of [['r',false],['g',true]]){const b=document.getElementById(id);try{make(b,g);}catch(e){b.textContent='3D не запустилось в этом браузере';}}
+</script></body></html>
